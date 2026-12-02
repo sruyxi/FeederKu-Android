@@ -124,36 +124,38 @@ fun StartLiveScreen(
                     contentAlignment = Alignment.TopCenter
                 ) {
                     if (hasCameraPermission && isVideoEnabled) {
-                        AndroidView(
-                            factory = { ctx ->
-                                PreviewView(ctx).apply {
-                                    scaleType = PreviewView.ScaleType.FILL_CENTER
-                                }
-                            },
-                            modifier = Modifier.fillMaxSize(),
-                            update = { previewView ->
-                                val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
-                                cameraProviderFuture.addListener({
-                                    val cameraProvider = cameraProviderFuture.get()
-                                    val preview = CameraPreview.Builder().build().also {
-                                        it.setSurfaceProvider(previewView.surfaceProvider)
+                        key(cameraSelector) {
+                            AndroidView(
+                                factory = { ctx ->
+                                    PreviewView(ctx).apply {
+                                        scaleType = PreviewView.ScaleType.FILL_CENTER
                                     }
-
-                                    try {
-                                        cameraProvider.unbindAll()
-                                        if (isVideoEnabled) {
-                                            cameraProvider.bindToLifecycle(
-                                                lifecycleOwner,
-                                                cameraSelector,
-                                                preview
-                                            )
+                                },
+                                modifier = Modifier.fillMaxSize(),
+                                update = { previewView ->
+                                    val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
+                                    cameraProviderFuture.addListener({
+                                        val cameraProvider = cameraProviderFuture.get()
+                                        val preview = CameraPreview.Builder().build().also {
+                                            it.setSurfaceProvider(previewView.surfaceProvider)
                                         }
-                                    } catch (exc: Exception) {
-                                        // Log exception if needed
-                                    }
-                                }, ContextCompat.getMainExecutor(context))
-                            }
-                        )
+
+                                        try {
+                                            cameraProvider.unbindAll()
+                                            if (isVideoEnabled) {
+                                                cameraProvider.bindToLifecycle(
+                                                    lifecycleOwner,
+                                                    cameraSelector,
+                                                    preview
+                                                )
+                                            }
+                                        } catch (exc: Exception) {
+                                            // Log exception if needed
+                                        }
+                                    }, ContextCompat.getMainExecutor(context))
+                                }
+                            )
+                        }
                     } else {
                         Box(
                             modifier = Modifier.fillMaxSize(),

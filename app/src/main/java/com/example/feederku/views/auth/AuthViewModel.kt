@@ -7,6 +7,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.feederku.views.auth.data.AuthRepository
 import com.example.feederku.views.auth.data.FirebaseAuthRepository
 import com.example.feederku.views.auth.model.AuthUiState
+import com.example.feederku.views.profile.data.ProfileRepository
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -62,6 +64,7 @@ class AuthViewModel(
         _uiState.update {
             it.copy(isLoading = false, errorMessage = message ?: "Google login failed")
         }
+
     private fun submit(
         onSuccess: (AuthUiState) -> AuthUiState = { it.copy(isAuthenticated = true) },
         action: suspend () -> Result<Unit>
@@ -71,6 +74,22 @@ class AuthViewModel(
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             action()
                 .onSuccess {
+                    val firebaseUser = FirebaseAuth.getInstance().currentUser
+                    if (firebaseUser != null) {
+                        val inputName = _uiState.value.name
+                        val name = firebaseUser.displayName.orEmpty().ifBlank { 
+                            inputName.ifBlank { firebaseUser.email?.substringBefore("@") ?: "Feeder" } 
+                        }
+                        val username = "@" + (firebaseUser.email?.substringBefore("@") ?: "feeder")
+                        ProfileRepository.updateUser(
+                            name = name,
+                            username = username,
+                            bio = ProfileRepository.currentUser.value.bio,
+                            phone = ProfileRepository.currentUser.value.phone,
+                            primaryArea = ProfileRepository.currentUser.value.primaryArea,
+                            profileUri = ProfileRepository.currentUser.value.profileUri
+                        )
+                    }
                     _uiState.update { s -> onSuccess(s).copy(isLoading = false) }
                 }
                 .onFailure { e ->

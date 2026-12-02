@@ -1,10 +1,13 @@
 package com.example.feederku.views.profile.data
 
+import android.content.Context
 import android.net.Uri
+import com.example.feederku.FeederkuApp
 import com.example.feederku.R
 import com.example.feederku.views.profile.model.DonationHistory
 import com.example.feederku.views.profile.model.FeedingHistory
 import com.example.feederku.views.profile.model.ProfileUser
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,20 +15,53 @@ import kotlinx.coroutines.flow.update
 
 class ProfileRepository {
     companion object {
-        private val _currentUser = MutableStateFlow(
-            ProfileUser(
-                name = "Sarah Anderson",
-                username = "@sarahfeeder",
-                bio = "Animal lover | Jakarta stray feeder since 2023 🐾",
-                phone = "+62 812-3456-7890",
-                primaryArea = "Indonesia (All Countries)",
-                catsFed = 0,
-                locations = 0,
-                catsAdopted = 0,
+        private const val PREF_NAME = "feederku_user_prefs"
+        private const val KEY_NAME = "name"
+        private const val KEY_USERNAME = "username"
+        private const val KEY_BIO = "bio"
+        private const val KEY_PHONE = "phone"
+        private const val KEY_PRIMARY_AREA = "primary_area"
+        private const val KEY_PROFILE_URI = "profile_uri"
+
+        private val prefs by lazy {
+            try {
+                FeederkuApp.instance.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            } catch (e: Exception) {
+                null
+            }
+        }
+
+        private fun loadInitialUser(): ProfileUser {
+            val firebaseUser = FirebaseAuth.getInstance().currentUser
+            val defaultName = firebaseUser?.displayName?.ifBlank { null } ?: "Sarah Anderson"
+            val defaultUsername = "@" + (firebaseUser?.email?.substringBefore("@") ?: "sarahfeeder")
+            val defaultBio = "Animal lover | Jakarta stray feeder since 2023 🐾"
+            val defaultPhone = "+62 812-3456-7890"
+            val defaultArea = "Indonesia (All Countries)"
+
+            val name = prefs?.getString(KEY_NAME, defaultName) ?: defaultName
+            val username = prefs?.getString(KEY_USERNAME, defaultUsername) ?: defaultUsername
+            val bio = prefs?.getString(KEY_BIO, defaultBio) ?: defaultBio
+            val phone = prefs?.getString(KEY_PHONE, defaultPhone) ?: defaultPhone
+            val primaryArea = prefs?.getString(KEY_PRIMARY_AREA, defaultArea) ?: defaultArea
+            val uriString = prefs?.getString(KEY_PROFILE_URI, null)
+            val profileUri = uriString?.let { Uri.parse(it) }
+
+            return ProfileUser(
+                name = name,
+                username = username,
+                bio = bio,
+                phone = phone,
+                primaryArea = primaryArea,
+                catsFed = 12,
+                locations = 5,
+                catsAdopted = 2,
                 imageRes = R.drawable.profile_circle,
-                profileUri = null
+                profileUri = profileUri
             )
-        )
+        }
+
+        private val _currentUser = MutableStateFlow(loadInitialUser())
         val currentUser: StateFlow<ProfileUser> = _currentUser.asStateFlow()
 
         fun updateUser(
@@ -45,6 +81,17 @@ class ProfileRepository {
                     primaryArea = primaryArea,
                     profileUri = profileUri ?: it.profileUri
                 )
+            }
+
+            // Save to SharedPreferences persistently
+            prefs?.edit()?.apply {
+                putString(KEY_NAME, name)
+                putString(KEY_USERNAME, username)
+                putString(KEY_BIO, bio)
+                putString(KEY_PHONE, phone)
+                putString(KEY_PRIMARY_AREA, primaryArea)
+                profileUri?.let { putString(KEY_PROFILE_URI, it.toString()) }
+                apply()
             }
         }
     }

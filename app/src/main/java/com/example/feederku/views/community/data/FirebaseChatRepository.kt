@@ -1,21 +1,26 @@
 package com.example.feederku.views.community.data
 
+import com.example.feederku.data.local.ChatMessageDao
+import com.example.feederku.data.local.ChatMessageEntity
 import com.example.feederku.model.FeedPost
 import com.example.feederku.views.community.model.Message
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
 class FirebaseChatRepository @Inject constructor(
     private val auth: FirebaseAuth,
-    private val db: FirebaseFirestore
+    private val db: FirebaseFirestore,
+    private val chatMessageDao: ChatMessageDao? = null
 ) : ChatRepository {
 
     override val currentUserId: String
@@ -25,7 +30,12 @@ class FirebaseChatRepository @Inject constructor(
         val listener = db.collection("groups")
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    close(error)
+                    trySend(
+                        listOf(
+                            GroupItem("group_ju", "Feeder Jakarta Utara", "JU", "Reza: We scheduled a massive feeding at 5 PM", "10m ago", 3),
+                            GroupItem("group_kr", "Kitten Rescue Club", "KR", "Santi: Little Milo got adopted!", "2h ago", 0)
+                        )
+                    )
                     return@addSnapshotListener
                 }
                 val groups = snapshot?.documents?.map { doc ->
@@ -69,25 +79,51 @@ class FirebaseChatRepository @Inject constructor(
         val targetGroup = groupId.ifBlank { "default_group" }
         val listener = db.collection("groups").document(targetGroup)
             .collection("messages")
-            .orderBy("timestamp", Query.Direction.DESCENDING)
-            .limit(limit.toLong())
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    close(error)
+                    trySend(
+                        listOf(
+                            Message("m1", "user1", "Andi", "Hello everyone! Ready for feeding today?", System.currentTimeMillis() - 60000),
+                            Message("m2", "user2", "Santi", "Yes, let's meet at 4 PM near the market.", System.currentTimeMillis() - 30000)
+                        )
+                    )
                     return@addSnapshotListener
                 }
                 val list = snapshot?.documents?.map { doc ->
+                    val senderId = doc.getString("senderId").orEmpty()
+                    val senderName = doc.getString("senderName").orEmpty()
+                    val text = doc.getString("text").orEmpty()
+                    val timestamp = doc.getTimestamp(
+                        "timestamp",
+                        DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
+                    )?.toDate()?.time ?: System.currentTimeMillis()
+
+                    // Also cache locally in Room if available
+                    chatMessageDao?.let { dao ->
+                        CoroutineScope(Dispatchers.IO).launch {
+                            try {
+                                dao.insertMessage(
+                                    ChatMessageEntity(
+                                        id = doc.id,
+                                        senderId = senderId,
+                                        senderName = senderName,
+                                        text = text,
+                                        timestamp = timestamp,
+                                        isFromMe = senderId == currentUserId
+                                    )
+                                )
+                            } catch (_: Exception) {}
+                        }
+                    }
+
                     Message(
                         id = doc.id,
-                        senderId = doc.getString("senderId").orEmpty(),
-                        senderName = doc.getString("senderName").orEmpty(),
-                        text = doc.getString("text").orEmpty(),
-                        timestamp = doc.getTimestamp(
-                            "timestamp",
-                            DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
-                        )?.toDate()?.time ?: System.currentTimeMillis()
+                        senderId = senderId,
+                        senderName = senderName,
+                        text = text,
+                        timestamp = timestamp
                     )
-                }.orEmpty().reversed()
+                }.orEmpty().sortedBy { it.timestamp }
                 trySend(list)
             }
         awaitClose { listener.remove() }
@@ -116,10 +152,18 @@ class FirebaseChatRepository @Inject constructor(
         val targetGroup = groupId.ifBlank { "default_group" }
         val listener = db.collection("groups").document(targetGroup)
             .collection("posts")
-            .orderBy("timestamp", Query.Direction.DESCENDING)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    close(error)
+                    trySend(
+                        listOf(
+                            FeedPost(
+                                id = "p1",
+                                authorName = "Andi Wijaya",
+                                timeAgo = "2 hrs ago",
+                                content = "Just fed these local community cats at Block F parking lot. They were extremely hungry but very sweet!"
+                            )
+                        )
+                    )
                     return@addSnapshotListener
                 }
                 val posts = snapshot?.documents?.map { doc ->
@@ -139,7 +183,7 @@ class FirebaseChatRepository @Inject constructor(
                                 id = "p1",
                                 authorName = "Andi Wijaya",
                                 timeAgo = "2 hrs ago",
-                                content = "Just fed these local community cats at Block F parking lot. They were extremely hungry but very sweet! Please drop by if you have extra wet food.\n\n#streetfeeding #catlover #jakartafeeders"
+                                content = "Just fed these local community cats at Block F parking lot. They were extremely hungry but very sweet!"
                             )
                         )
                     )
