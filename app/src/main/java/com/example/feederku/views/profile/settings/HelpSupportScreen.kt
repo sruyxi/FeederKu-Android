@@ -4,9 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.HelpCenter
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Help
+import androidx.compose.material.icons.filled.QuestionAnswer
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -57,7 +58,7 @@ fun HelpSupportScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SettingsRow(
                         title = "Help Center",
-                        icon = Icons.AutoMirrored.Filled.HelpCenter,
+                        icon = Icons.Default.Help,
                         onClick = {}
                     )
                 }
@@ -65,20 +66,20 @@ fun HelpSupportScreen(
 
             item {
                 SettingsSectionHeader("FREQUENTLY ASKED")
-                Column(
-                    modifier = Modifier.padding(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SettingsRow(
                         title = "How do i curate my news feed?",
+                        icon = Icons.Default.QuestionAnswer,
                         onClick = {}
                     )
                     SettingsRow(
                         title = "Can i share articles to social media?",
+                        icon = Icons.Default.QuestionAnswer,
                         onClick = {}
                     )
                     SettingsRow(
                         title = "How do i report inaccurate content?",
+                        icon = Icons.Default.QuestionAnswer,
                         onClick = {}
                     )
                 }

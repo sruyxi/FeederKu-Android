@@ -5,5 +5,6 @@ data class FeedPost(
     val authorName: String,
     val timeAgo: String,
     val content: String,
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    val locationTag: String? = null
 )

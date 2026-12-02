@@ -207,23 +207,25 @@ fun MapScreen(
                         .padding(16.dp)
                 ) {
                     // Search Bar
-                    Surface(
+                    OutlinedTextField(
+                        value = uiState.searchQuery,
+                        onValueChange = { viewModel.onSearchQueryChange(it) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(48.dp),
-                        shape = RoundedCornerShape(24.dp),
-                        color = searchBar,
-                        shadowElevation = 4.dp
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 16.dp)
-                        ) {
-                            Icon(Icons.Default.Search, contentDescription = "Ikon Pencarian", tint = textBrown)
-                            Spacer(Modifier.width(8.dp))
-                            Text("Search for location...", color = textBrown.copy(alpha = 0.9f))
-                        }
-                    }
+                            .height(52.dp),
+                        placeholder = { Text("Search for location...", color = textBrown.copy(alpha = 0.6f), fontSize = 13.sp) },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = textBrown) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(26.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = buttonGreen,
+                            unfocusedBorderColor = Color.Transparent,
+                            focusedContainerColor = searchBar,
+                            unfocusedContainerColor = searchBar,
+                            focusedTextColor = textBrown,
+                            unfocusedTextColor = textBrown
+                        )
+                    )
 
                     Spacer(Modifier.height(12.dp))
 

@@ -4,13 +4,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.ExperimentalMaterial3Api
+import com.example.feederku.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,7 +28,19 @@ fun ProfileTabs(
             .fillMaxWidth()
     ) {
         PrimaryTabRow(
-            selectedTabIndex = selectedTab
+            selectedTabIndex = selectedTab,
+            containerColor = ColorFogCream,
+            contentColor = textBrown,
+            indicator = {
+                TabRowDefaults.PrimaryIndicator(
+                    modifier = Modifier.tabIndicatorOffset(selectedTab),
+                    color = buttonGreen,
+                    height = 3.dp
+                )
+            },
+            divider = {
+                HorizontalDivider(color = textBrown.copy(alpha = 0.2f), thickness = 1.dp)
+            }
         ){
             tabs.forEachIndexed { index, title ->
                 Tab(
@@ -39,7 +50,10 @@ fun ProfileTabs(
                     },
                     text = {
                         Text(
-                            text = title
+                            text = title,
+                            fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal,
+                            color = if (selectedTab == index) greenDark else textBrown.copy(alpha = 0.7f),
+                            fontFamily = DMSans
                         )
                     }
                 )

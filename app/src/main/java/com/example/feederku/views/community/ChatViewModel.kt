@@ -17,8 +17,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class ChatViewModel(
+@HiltViewModel
+class ChatViewModel @Inject constructor(
     private val repository: ChatRepository
 ) : ViewModel() {
 
@@ -209,7 +212,14 @@ class ChatViewModel(
         const val MAX_MESSAGE_LENGTH = 500
 
         val Factory = viewModelFactory {
-            initializer { ChatViewModel(FirebaseChatRepository()) }
+            initializer { 
+                ChatViewModel(
+                    FirebaseChatRepository(
+                        com.google.firebase.auth.FirebaseAuth.getInstance(),
+                        com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                    )
+                ) 
+            }
         }
     }
 }

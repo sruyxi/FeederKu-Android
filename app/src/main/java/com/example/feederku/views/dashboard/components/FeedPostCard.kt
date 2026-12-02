@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -16,8 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.feederku.model.FeedPost
-import com.example.feederku.ui.theme.DMSans
-import com.example.feederku.ui.theme.textBrown
+import com.example.feederku.ui.theme.*
 
 @Composable
 fun FeedPostCard(
@@ -75,6 +75,29 @@ fun FeedPostCard(
                 color = textBrown,
                 fontFamily = DMSans
             )
+
+            if (!post.locationTag.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = buttonGreen.copy(alpha = 0.15f)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(Icons.Default.LocationOn, contentDescription = null, tint = greenDark, modifier = Modifier.size(14.dp))
+                        Text(
+                            text = post.locationTag,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = greenDark,
+                            fontFamily = DMSans
+                        )
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.height(12.dp))
             Box(

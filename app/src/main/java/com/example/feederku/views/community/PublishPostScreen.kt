@@ -1,5 +1,8 @@
 package com.example.feederku.views.community
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,9 +19,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.feederku.ui.theme.*
 
 @Composable
@@ -30,6 +35,13 @@ fun PublishPostRoute(
 ) {
     var caption by remember { mutableStateOf("") }
     var location by remember { mutableStateOf("") }
+    var imageUri by remember { mutableStateOf<Uri?>(null) }
+
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        imageUri = uri
+    }
 
     PublishPostScreen(
         caption = caption,
@@ -37,10 +49,13 @@ fun PublishPostRoute(
         location = location,
         onLocationChange = { location = it },
         onSpotClick = { spot -> location = spot },
+        imageUri = imageUri,
+        onSelectImage = { galleryLauncher.launch("image/*") },
         onBackClick = onBackClick,
         onPublishClick = {
             if (caption.isNotBlank()) {
-                viewModel.createPost("default_group", caption)
+                val fullText = if (location.isNotBlank()) "$caption\n📍 $location" else caption
+                viewModel.createPost("default_group", fullText)
                 onPublishSuccess()
             }
         },
@@ -55,6 +70,8 @@ fun PublishPostScreen(
     location: String,
     onLocationChange: (String) -> Unit,
     onSpotClick: (String) -> Unit,
+    imageUri: Uri?,
+    onSelectImage: () -> Unit,
     onBackClick: () -> Unit,
     onPublishClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -108,35 +125,44 @@ fun PublishPostScreen(
                         .clip(RoundedCornerShape(16.dp))
                         .background(Color.White)
                         .border(BorderStroke(2.dp, buttonGreen), RoundedCornerShape(16.dp))
-                        .clickable { },
+                        .clickable { onSelectImage() },
                     contentAlignment = Alignment.Center
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = buttonGreen.copy(alpha = 0.15f),
-                            modifier = Modifier.size(50.dp)
+                    if (imageUri != null) {
+                        AsyncImage(
+                            model = imageUri,
+                            contentDescription = "Selected Image",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.AddPhotoAlternate, contentDescription = "Add Photo", tint = buttonGreen, modifier = Modifier.size(26.dp))
+                            Surface(
+                                shape = CircleShape,
+                                color = buttonGreen.copy(alpha = 0.15f),
+                                modifier = Modifier.size(50.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Default.AddPhotoAlternate, contentDescription = "Add Photo", tint = buttonGreen, modifier = Modifier.size(26.dp))
+                                }
                             }
+                            Text(
+                                text = "Add Photo or Video",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                color = textBrown,
+                                fontFamily = DMSans
+                            )
+                            Text(
+                                text = "Supported formats: JPG, PNG, MP4",
+                                fontSize = 11.sp,
+                                color = textBrown.copy(alpha = 0.5f),
+                                fontFamily = DMSans
+                            )
                         }
-                        Text(
-                            text = "Add Photo or Video",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
-                            color = textBrown,
-                            fontFamily = DMSans
-                        )
-                        Text(
-                            text = "Supported formats: JPG, PNG, MP4",
-                            fontSize = 11.sp,
-                            color = textBrown.copy(alpha = 0.5f),
-                            fontFamily = DMSans
-                        )
                     }
                 }
 
@@ -198,18 +224,28 @@ fun PublishPostScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         listOf("Block C", "Benton", "Kemang").forEach { spot ->
+                            val isSelected = location.equals(spot, ignoreCase = true)
                             FilterChip(
-                                selected = false,
+                                selected = isSelected,
                                 onClick = { onSpotClick(spot) },
-                                label = { Text(spot) },
+                                label = { 
+                                    Text(
+                                        spot, 
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (isSelected) Color.White else textBrown
+                                    ) 
+                                },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    containerColor = cardLinen,
-                                    labelColor = textBrown
+                                    containerColor = if (isSelected) buttonGreen else Color.White,
+                                    labelColor = if (isSelected) Color.White else textBrown,
+                                    selectedContainerColor = buttonGreen,
+                                    selectedLabelColor = Color.White
                                 ),
                                 border = FilterChipDefaults.filterChipBorder(
                                     enabled = true,
-                                    selected = false,
-                                    borderColor = Color.Transparent
+                                    selected = isSelected,
+                                    borderColor = Color.Transparent,
+                                    selectedBorderColor = Color.Transparent
                                 )
                             )
                         }

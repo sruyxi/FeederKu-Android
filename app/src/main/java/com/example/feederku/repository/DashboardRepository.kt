@@ -13,7 +13,7 @@ class DashboardRepository {
     }
 
     fun getImpactStats(): ImpactStat {
-        return ImpactStat(catsFed = 89, locations = 12, activeVolunteers = 10)
+        return ImpactStat(catsFed = 0, locations = 0, activeVolunteers = 0)
     }
 
     fun getRecentFeed(): FeedPost {

@@ -1,5 +1,8 @@
 package com.example.feederku.views.community
 
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -14,7 +17,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AttachFile
-import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
@@ -39,9 +41,6 @@ import com.example.feederku.ui.theme.*
 import com.example.feederku.views.community.data.GroupItem
 import com.example.feederku.views.community.model.Message
 import com.example.feederku.views.dashboard.components.FeedPostCard
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun ChatRoute(
@@ -60,6 +59,10 @@ fun ChatRoute(
     var selectedGroupName by remember { mutableStateOf<String?>(null) }
     var selectedFriendName by remember { mutableStateOf<String?>(null) }
     var currentTab by remember { mutableStateOf(0) } // 0: Posts, 1: Chat
+
+    BackHandler(enabled = currentScreen != "hub") {
+        currentScreen = "hub"
+    }
 
     Scaffold(
         modifier = modifier,
@@ -114,26 +117,26 @@ fun ChatRoute(
                     )
                 }
                 "publish" -> {
+                    var imageUri by remember { mutableStateOf<android.net.Uri?>(null) }
+                    val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+                        imageUri = uri
+                    }
                     PublishPostScreen(
                         caption = uiState.input,
                         onCaptionChange = viewModel::onInputChange,
                         location = "",
                         onLocationChange = {},
                         onSpotClick = {},
-                        onBackClick = { currentScreen = "room" },
+                        imageUri = imageUri,
+                        onSelectImage = { galleryLauncher.launch("image/*") },
+                        onBackClick = { currentScreen = "hub" },
                         onPublishClick = {
                             if (uiState.input.isNotBlank()) {
-                                viewModel.createPost(selectedGroupId ?: "default_group", uiState.input)
-                                currentScreen = "room"
+                                val fullText = if (imageUri != null) "${uiState.input} [Attached Image]" else uiState.input
+                                viewModel.createPost(selectedGroupId ?: "default_group", fullText)
+                                currentScreen = "hub"
                             }
                         },
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-                "realtime" -> {
-                    RealtimeChatScreen(
-                        viewModel = viewModel,
-                        onBackClick = { currentScreen = "hub" },
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -152,7 +155,6 @@ fun ChatRoute(
                             currentScreen = "room"
                         },
                         onCreateGroupClick = { currentScreen = "publish" },
-                        onRealtimeChatClick = { currentScreen = "realtime" },
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -171,7 +173,6 @@ fun FeederGroupsHubScreen(
     onFriendClick: (String) -> Unit,
     onGroupClick: (String, String) -> Unit,
     onCreateGroupClick: () -> Unit,
-    onRealtimeChatClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
@@ -225,36 +226,23 @@ fun FeederGroupsHubScreen(
             contentPadding = PaddingValues(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Search Bar & Realtime Chat Button
+            // Search Bar
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        placeholder = { Text("Search groups or friends...", color = textBrown.copy(alpha = 0.5f)) },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = textBrown) },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = buttonGreen,
-                            unfocusedBorderColor = Color.Transparent,
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White
-                        ),
-                        singleLine = true
-                    )
-
-                    Button(
-                        onClick = onRealtimeChatClick,
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = buttonGreen),
-                        shape = RoundedCornerShape(24.dp)
-                    ) {
-                        Icon(Icons.Default.Chat, contentDescription = null, tint = Color.White)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Open Live WebSocket Chat (Real-Time)", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    }
-                }
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text("Search groups or friends...", color = textBrown.copy(alpha = 0.5f)) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search", tint = textBrown) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = buttonGreen,
+                        unfocusedBorderColor = Color.Transparent,
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White
+                    ),
+                    singleLine = true
+                )
             }
 
             // Friends Online Section
@@ -672,67 +660,57 @@ fun CommunityChatRoomScreen(
 fun TabItem(title: String, selected: Boolean, onClick: () -> Unit) {
     Column(
         modifier = Modifier
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp)
-            .width(120.dp),
+            .clickable { onClick() }
+            .padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = title,
-            color = if (selected) Color.White else Color.White.copy(alpha = 0.6f),
+            fontSize = 14.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            color = if (selected) Color.White else Color.White.copy(alpha = 0.6f),
             fontFamily = DMSans
         )
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(4.dp))
         if (selected) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth(0.8f)
+                    .width(40.dp)
                     .height(3.dp)
                     .background(buttonGreen, RoundedCornerShape(1.5.dp))
-            )
+                )
         }
     }
 }
 
 @Composable
-private fun MessageBubble(message: Message, isMine: Boolean) {
+fun MessageBubble(message: Message, isMine: Boolean) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = if (isMine) Alignment.End else Alignment.Start
     ) {
-        if (!isMine) {
-            Text(
-                text = message.senderName,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = textBrown,
-                modifier = Modifier.padding(start = 4.dp, bottom = 2.dp),
-                fontFamily = DMSans
-            )
-        }
         Surface(
             color = if (isMine) buttonGreen else Color.White,
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.widthIn(max = 280.dp)
         ) {
             Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                if (!isMine) {
+                    Text(
+                        text = message.senderName,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = buttonGreen,
+                        fontFamily = DMSans
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                }
                 Text(
                     text = message.text,
                     color = if (isMine) Color.White else textBrown,
-                    fontFamily = DMSans
-                )
-                Text(
-                    text = formatTime(message.timestamp),
-                    fontSize = 10.sp,
-                    color = if (isMine) Color.White.copy(alpha = 0.7f) else Color.Gray,
-                    modifier = Modifier.align(Alignment.End),
                     fontFamily = DMSans
                 )
             }
         }
     }
 }
-
-private fun formatTime(timestamp: Long): String =
-    SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(timestamp))

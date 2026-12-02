@@ -17,6 +17,7 @@ import com.example.feederku.views.auth.WelcomeScreen
 import com.example.feederku.views.auth.ForgotPasswordScreen
 import com.example.feederku.views.auth.AuthViewModel
 import com.example.feederku.views.community.ChatRoute
+import com.example.feederku.views.community.PublishPostRoute
 import com.example.feederku.views.dashboard.DashboardRoute
 import com.example.feederku.views.dashboard.SeeAllStreamsScreen
 import com.example.feederku.views.donation.DonationDetailsScreen
@@ -130,6 +131,9 @@ fun AppNavHost(
                 onSeeAllClick = {
                     navController.navigate(Routes.SeeAllStreams.route)
                 },
+                onPublishPostClick = {
+                    navController.navigate(Routes.PublishPost.route)
+                },
                 onNavigateToMap = {
                     navController.navigate(Routes.Map.route)
                 },
@@ -148,6 +152,13 @@ fun AppNavHost(
                 onStreamClick = { streamId ->
                     navController.navigate(Routes.LiveStreamFlow.route)
                 }
+            )
+        }
+
+        composable(Routes.PublishPost.route) {
+            PublishPostRoute(
+                onBackClick = { navController.popBackStack() },
+                onPublishSuccess = { navController.popBackStack() }
             )
         }
 
@@ -322,6 +333,9 @@ fun AppNavHost(
                 onBackClick = { navController.popBackStack() },
                 onContinueClick = { campaignIdParam ->
                     navController.navigate(Routes.DonationPayment.createRoute(campaignIdParam))
+                },
+                onCardDetailsClick = { campaignIdParam ->
+                    navController.navigate(Routes.DonationCardDetails.createRoute(campaignIdParam))
                 },
                 viewModel = donationViewModel
             )

@@ -1,5 +1,6 @@
 package com.example.feederku.views.profile.model
 
+import android.net.Uri
 import androidx.annotation.DrawableRes
 
 enum class DonationStatus(val label: String){
@@ -26,8 +27,11 @@ data class ProfileUser(
     val name: String,
     val username: String,
     val bio: String,
+    val phone: String = "",
+    val primaryArea: String = "Indonesia (All Countries)",
     val catsFed: Int,
     val locations: Int,
     val catsAdopted: Int,
-    @DrawableRes val imageRes: Int
+    @DrawableRes val imageRes: Int,
+    val profileUri: Uri? = null
 )

@@ -8,7 +8,9 @@ import com.example.feederku.ui.theme.FeederkuTheme
 import com.example.feederku.navigation.AppNavHost
 import org.osmdroid.config.Configuration
 import java.io.File
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

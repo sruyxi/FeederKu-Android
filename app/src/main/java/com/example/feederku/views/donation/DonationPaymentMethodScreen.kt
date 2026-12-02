@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -28,7 +29,8 @@ import com.example.feederku.ui.theme.*
 fun DonationPaymentMethodScreen(
     campaignId: String,
     onBackClick: () -> Unit,
-    onContinueClick: (String) -> Unit, // method name
+    onContinueClick: (String) -> Unit,
+    onCardDetailsClick: (String) -> Unit,
     viewModel: DonationViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -99,13 +101,22 @@ fun DonationPaymentMethodScreen(
                                 value = if (uiState.donationAmount == 0L) "" else uiState.donationAmount.toString(),
                                 onValueChange = { viewModel.onAmountChange(it) },
                                 modifier = Modifier.fillMaxWidth(),
-                                placeholder = { Text("e.g. 50000") },
+                                placeholder = { Text("e.g. 50000", color = textBrown.copy(alpha = 0.5f), fontSize = 16.sp) },
                                 singleLine = true,
                                 shape = RoundedCornerShape(12.dp),
+                                textStyle = TextStyle(
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = textBrown
+                                ),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = buttonGreen,
-                                    unfocusedBorderColor = Color.LightGray
+                                    unfocusedBorderColor = Color.LightGray,
+                                    focusedTextColor = textBrown,
+                                    unfocusedTextColor = textBrown,
+                                    focusedContainerColor = Color.White,
+                                    unfocusedContainerColor = Color.White
                                 )
                             )
 
@@ -149,7 +160,11 @@ fun DonationPaymentMethodScreen(
                 Button(
                     onClick = { 
                         viewModel.setSelectedPaymentMethod(selectedMethod)
-                        onContinueClick(campaignId) 
+                        if (selectedMethod == "Credit Card") {
+                            onCardDetailsClick(campaignId)
+                        } else {
+                            onContinueClick(campaignId)
+                        }
                     },
                     modifier = Modifier
                         .fillMaxWidth()

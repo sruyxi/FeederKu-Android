@@ -1,19 +1,8 @@
 package com.example.feederku.views.profile.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Chat
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -26,14 +15,10 @@ import com.example.feederku.views.profile.settings.components.SettingsTopBar
 fun NotificationsScreen(
     onBackClick: () -> Unit
 ) {
-    var pushNotif by remember { mutableStateOf(true) }
-    var emailNotif by remember { mutableStateOf(true) }
-    var urgentCare by remember { mutableStateOf(true) }
-    var comments by remember { mutableStateOf(true) }
-    var likes by remember { mutableStateOf(true) }
-    var chats by remember { mutableStateOf(true) }
-    var sound by remember { mutableStateOf(true) }
-    var vibration by remember { mutableStateOf(true) }
+    var pushNotifs by remember { mutableStateOf(true) }
+    var emailNotifs by remember { mutableStateOf(true) }
+    var donationAlerts by remember { mutableStateOf(true) }
+    var chatMessages by remember { mutableStateOf(true) }
 
     Column(
         modifier = Modifier
@@ -53,76 +38,27 @@ fun NotificationsScreen(
         ) {
             item {
                 Spacer(Modifier.height(8.dp))
-                SettingsSectionHeader("CHANNELS")
+                SettingsSectionHeader("NOTIFICATION PREFERENCES")
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SettingsSwitchRow(
                         title = "Push Notifications",
-                        icon = Icons.Default.Notifications,
-                        checked = pushNotif,
-                        onCheckedChange = { pushNotif = it }
+                        checked = pushNotifs,
+                        onCheckedChange = { pushNotifs = it }
                     )
                     SettingsSwitchRow(
                         title = "Email Notifications",
-                        icon = Icons.Default.Email,
-                        checked = emailNotif,
-                        onCheckedChange = { emailNotif = it }
-                    )
-                }
-            }
-
-            item {
-                SettingsSectionHeader("CONTENT ALERTS")
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SettingsSwitchRow(
-                        title = "Urgent care needed",
-                        icon = Icons.Default.Warning,
-                        checked = urgentCare,
-                        onCheckedChange = { urgentCare = it }
-                    )
-                }
-            }
-
-            item {
-                SettingsSectionHeader("SOCIAL")
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SettingsSwitchRow(
-                        title = "Comments",
-                        icon = Icons.Default.Chat,
-                        checked = comments,
-                        onCheckedChange = { comments = it }
+                        checked = emailNotifs,
+                        onCheckedChange = { emailNotifs = it }
                     )
                     SettingsSwitchRow(
-                        title = "Likes",
-                        icon = Icons.Default.Favorite,
-                        checked = likes,
-                        onCheckedChange = { likes = it }
+                        title = "Donation & Campaign Alerts",
+                        checked = donationAlerts,
+                        onCheckedChange = { donationAlerts = it }
                     )
                     SettingsSwitchRow(
-                        title = "Chats",
-                        icon = Icons.Default.Chat,
-                        checked = chats,
-                        onCheckedChange = { chats = it }
-                    )
-                }
-            }
-
-            item {
-                SettingsSectionHeader("SOUND & HAPTIC")
-                Column(
-                    modifier = Modifier.padding(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    SettingsSwitchRow(
-                        title = "Sound",
-                        icon = Icons.Default.Notifications,
-                        checked = sound,
-                        onCheckedChange = { sound = it }
-                    )
-                    SettingsSwitchRow(
-                        title = "Vibration",
-                        icon = Icons.Default.Notifications,
-                        checked = vibration,
-                        onCheckedChange = { vibration = it }
+                        title = "Chat & Community Messages",
+                        checked = chatMessages,
+                        onCheckedChange = { chatMessages = it }
                     )
                 }
             }

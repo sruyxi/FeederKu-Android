@@ -19,7 +19,8 @@ data class MapUiState(
     val pendingSightingLocation: LatLng? = null,
     val selectedFilter: String = "Urgent Spots",
     val isShowingRoute: Boolean = false,
-    val routeDestination: LatLng? = null
+    val routeDestination: LatLng? = null,
+    val searchQuery: String = ""
 )
 
 class MapViewModel : ViewModel() {
@@ -145,6 +146,19 @@ class MapViewModel : ViewModel() {
 
     fun onFilterSelect(filter: String) {
         _uiState.update { it.copy(selectedFilter = filter) }
+    }
+
+    fun onSearchQueryChange(query: String) {
+        _uiState.update { state ->
+            val matchingSighting = state.sightings.find {
+                it.title.contains(query, ignoreCase = true) ||
+                it.address.contains(query, ignoreCase = true)
+            }
+            state.copy(
+                searchQuery = query,
+                selectedSighting = if (query.isNotBlank()) matchingSighting else state.selectedSighting
+            )
+        }
     }
 
     fun onGetRouteClick() {

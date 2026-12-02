@@ -2,18 +2,18 @@ package com.example.feederku.views.profile.settings
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Surface
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.feederku.R
 import com.example.feederku.ui.theme.DMSans
+import com.example.feederku.ui.theme.buttonGreen
 import com.example.feederku.ui.theme.creamBackground
 import com.example.feederku.ui.theme.textBrown
 import com.example.feederku.views.profile.settings.components.SettingsRow
@@ -37,7 +38,7 @@ fun AboutScreen(
             .background(creamBackground)
     ) {
         SettingsTopBar(
-            title = "About FeederKu",
+            title = "About Feederku",
             onBackClick = onBackClick
         )
 
@@ -49,45 +50,38 @@ fun AboutScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Spacer(Modifier.height(16.dp))
-            Surface(
-                modifier = Modifier.size(90.dp),
-                shape = CircleShape,
-                color = Color.White,
-                shadowElevation = 2.dp
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Image(
-                        painter = painterResource(R.drawable.logo_feederku),
-                        contentDescription = "FeederKu Logo",
-                        modifier = Modifier
-                            .size(70.dp)
-                            .clip(CircleShape),
-                        contentScale = ContentScale.Crop
-                    )
-                }
+            Spacer(Modifier.height(12.dp))
+            Image(
+                painter = painterResource(R.drawable.profile_circle),
+                contentDescription = "Logo",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(100.dp)
+                    .border(2.dp, buttonGreen, CircleShape)
+                    .clip(CircleShape)
+            )
+
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "Feederku",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = textBrown,
+                    fontFamily = DMSans
+                )
+                Text(
+                    text = "Version 3.4.1 Build 2409",
+                    fontSize = 13.sp,
+                    color = textBrown.copy(alpha = 0.6f),
+                    fontFamily = DMSans
+                )
             }
-
-            Text(
-                text = "Feederku",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                color = textBrown,
-                fontFamily = DMSans
-            )
-
-            Text(
-                text = "Version 3.4.1 Build 2409",
-                fontSize = 13.sp,
-                color = textBrown.copy(alpha = 0.6f),
-                fontFamily = DMSans
-            )
 
             Spacer(Modifier.height(8.dp))
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 SettingsSectionHeader("APP INFO")
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -102,23 +96,18 @@ fun AboutScreen(
                         onClick = {}
                     )
                 }
-            }
 
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+                Spacer(Modifier.height(4.dp))
                 SettingsSectionHeader("SOCIAL")
-                Column(
-                    modifier = Modifier.padding(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SettingsRow(
                         title = "Follow on X",
+                        icon = Icons.Default.Share,
                         onClick = {}
                     )
                     SettingsRow(
                         title = "Follow on Instagram",
+                        icon = Icons.Default.Share,
                         onClick = {}
                     )
                 }

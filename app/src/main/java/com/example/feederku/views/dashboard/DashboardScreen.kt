@@ -1,12 +1,14 @@
 package com.example.feederku.views.dashboard
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -16,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.feederku.ui.theme.*
 import com.example.feederku.views.dashboard.components.*
@@ -26,6 +29,7 @@ fun DashboardRoute(
     onGoLiveClick: () -> Unit,
     onLiveStreamClick: (String) -> Unit,
     onSeeAllClick: () -> Unit = {},
+    onPublishPostClick: () -> Unit = {},
     onNavigateToMap: () -> Unit,
     onNavigateToDonation: () -> Unit,
     onNavigateToChat: () -> Unit,
@@ -50,7 +54,7 @@ fun DashboardRoute(
                 DashboardHeader(
                     userName = uiState.userName,
                     userTitle = uiState.userTitle,
-                    onAddClick = onProfileClick,
+                    onAddClick = onPublishPostClick,
                     onProfileClick = onProfileClick
                 )
             }
@@ -83,7 +87,7 @@ fun DashboardRoute(
             }
 
             item {
-                SectionHeader(title = "Your Impact This Month", onSeeAllClick = {})
+                SectionHeader(title = "Your Impact This Month", onSeeAllClick = null)
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier
@@ -99,7 +103,7 @@ fun DashboardRoute(
             }
 
             item {
-                SectionHeader(title = "Recent Community Feed", onSeeAllClick = {})
+                SectionHeader(title = "Recent Community Feed", onSeeAllClick = null)
                 Spacer(modifier = Modifier.height(8.dp))
             }
 
