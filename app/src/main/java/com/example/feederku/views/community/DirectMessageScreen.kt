@@ -56,6 +56,17 @@ fun DirectMessageScreen(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var messages by remember {
+        mutableStateOf(
+            listOf(
+                Message("dm1", "other", friendName, "Hey there! 👋", System.currentTimeMillis() - 120_000),
+                Message("dm2", "other", friendName, "How's the cat near your home? Is he okay?", System.currentTimeMillis() - 60_000),
+                Message("dm3", "me", "You", "He's okay, just a little scratch. Thanks for asking!", System.currentTimeMillis() - 10_000)
+            )
+        )
+    }
+    var input by remember { mutableStateOf("") }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -123,22 +134,15 @@ fun DirectMessageScreen(
                 .weight(1f)
                 .fillMaxWidth()
         ) {
-            val sampleDm = listOf(
-                Message("dm1", "other", friendName, "Hey", System.currentTimeMillis() - 120_000),
-                Message("dm2", "other", friendName, "How's the cat near your home? Is he okay?", System.currentTimeMillis() - 60_000),
-                Message("dm3", "me", "You", "He's okay, just a little scratch", System.currentTimeMillis() - 10_000)
-            )
-            val displayMessages = if (uiState.messages.isEmpty()) sampleDm else uiState.messages
-
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(displayMessages) { message ->
+                items(messages) { message ->
                     DmMessageBubble(
                         message = message,
-                        isMine = message.senderId == uiState.currentUserId || message.senderName == "You"
+                        isMine = message.senderId == "me" || message.senderName == "You"
                     )
                 }
             }
@@ -157,8 +161,8 @@ fun DirectMessageScreen(
                     Icon(Icons.Default.AttachFile, contentDescription = "Attach", tint = textBrown)
                 }
                 OutlinedTextField(
-                    value = uiState.input,
-                    onValueChange = onInputChange,
+                    value = input,
+                    onValueChange = { input = it },
                     modifier = Modifier.weight(1f),
                     placeholder = { Text("Type your message...", color = textBrown.copy(alpha = 0.5f)) },
                     shape = RoundedCornerShape(24.dp),
@@ -173,10 +177,22 @@ fun DirectMessageScreen(
                     )
                 )
                 IconButton(
-                    onClick = onSendClick,
-                    enabled = uiState.input.isNotBlank(),
+                    onClick = {
+                        if (input.isNotBlank()) {
+                            val newMsg = Message(
+                                id = System.currentTimeMillis().toString(),
+                                senderId = "me",
+                                senderName = "You",
+                                text = input,
+                                timestamp = System.currentTimeMillis()
+                            )
+                            messages = messages + newMsg
+                            input = ""
+                        }
+                    },
+                    enabled = input.isNotBlank(),
                     modifier = Modifier
-                        .background(if (uiState.input.isNotBlank()) buttonGreen else Color.LightGray, CircleShape)
+                        .background(if (input.isNotBlank()) buttonGreen else Color.LightGray, CircleShape)
                         .size(42.dp)
                 ) {
                     Icon(
@@ -199,7 +215,8 @@ private fun DmMessageBubble(message: Message, isMine: Boolean) {
         Surface(
             color = if (isMine) buttonGreen else Color.White,
             shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.widthIn(max = 280.dp)
+            modifier = Modifier.widthIn(max = 280.dp),
+            shadowElevation = 1.dp
         ) {
             Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Text(

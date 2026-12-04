@@ -21,7 +21,7 @@ object DatabaseModule {
         return Room.databaseBuilder(
             context.applicationContext,
             AppDatabase::class.java,
-            "feederku_db"
+            "feederk u_db"
         ).build()
     }
 

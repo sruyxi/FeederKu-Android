@@ -3,14 +3,9 @@ package com.example.feederku.views.onboarding.components
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,55 +29,62 @@ fun OnBoardingImagePage(
 ) {
     Column(
         modifier = modifier
-            .fillMaxSize(),
+            .fillMaxSize()
+            .background(creamBackground)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        //Content
-        Column(
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Brand Header "Feederku" consistent across all onboarding pages
+        Text(
+            text = "Feederku",
+            fontSize = 32.sp,
+            fontWeight = FontWeight.ExtraBold,
+            fontFamily = DMSans,
+            color = textBrown
+        )
+
+        Spacer(modifier = Modifier.height(40.dp))
+
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(0.6f)
-                .background(creamBackground)
-                .padding(vertical = 100.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .height(260.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Spacer(modifier = Modifier.height(75.dp))
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(280.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(id = imageRes),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(240.dp),
-                    contentScale = ContentScale.Fit
-                )
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Text(
-                text = title,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.ExtraBold,
-                fontFamily = DMSans,
-                color = textBrown,
-                modifier = Modifier.padding(top = 10.dp),
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = description,
-                fontSize = 12.sp,
-                fontFamily = DMSans,
-                color = textBrown,
-                modifier = Modifier
-                    .padding(horizontal = 70.dp),
-                textAlign = TextAlign.Center
+            Image(
+                painter = painterResource(id = imageRes),
+                contentDescription = null,
+                modifier = Modifier.size(220.dp),
+                contentScale = ContentScale.Fit
             )
         }
+
+        Spacer(modifier = Modifier.height(32.sp.let { 32.dp }))
+
+        Text(
+            text = title,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.ExtraBold,
+            fontFamily = DMSans,
+            color = textBrown,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            text = description,
+            fontSize = 13.sp,
+            fontFamily = DMSans,
+            color = textBrown.copy(alpha = 0.8f),
+            modifier = Modifier.padding(horizontal = 20.dp),
+            textAlign = TextAlign.Center,
+            lineHeight = 18.sp
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
     }
 }

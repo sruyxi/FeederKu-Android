@@ -10,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AttachFile
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -49,21 +48,26 @@ fun LocationDetailsScreen(
                         Text(
                             text = sighting.title.ifBlank { "Location Details" },
                             fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = textBrown
                         )
                         Text(
                             text = "ID: $locationId • ${sighting.distance}",
                             fontSize = 12.sp,
-                            color = Color.Gray
+                            color = textBrown.copy(alpha = 0.7f)
                         )
                     }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = textBrown)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = ColorFogCream)
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = ColorFogCream,
+                    titleContentColor = textBrown,
+                    navigationIconContentColor = textBrown
+                )
             )
         },
         bottomBar = {

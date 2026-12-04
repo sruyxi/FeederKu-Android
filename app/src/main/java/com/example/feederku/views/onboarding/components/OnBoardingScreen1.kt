@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
@@ -45,36 +47,37 @@ fun OnBoardingScreen1 (
     modifier: Modifier = Modifier,
 ){
     Column(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .background(creamBackground)
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Cat Photo Header
-            Image(
-                painter = painterResource(id = R.drawable.foto_kucing),
-                contentDescription = null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(0.4f),
-                contentScale = ContentScale.Crop
-            )
-        //Content
+        Image(
+            painter = painterResource(id = R.drawable.foto_kucing),
+            contentDescription = null,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(240.dp),
+            contentScale = ContentScale.Crop
+        )
+
+        // Content
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(0.6f)
-                .background(creamBackground)
-                .padding(top = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
             ) {
                 Text(
                     text = "Feederku",
-                    fontSize = 36.sp,
+                    fontSize = 32.sp,
                     fontWeight = FontWeight.ExtraBold,
                     fontFamily = DMSans,
                     color = textBrown,
@@ -89,23 +92,27 @@ fun OnBoardingScreen1 (
                     textDecoration = TextDecoration.Underline,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(end = 30.dp)
-                        .clickable (onClick = onSkip)
+                        .padding(end = 4.dp)
+                        .clickable(onClick = onSkip)
                 )
             }
 
             Text(
                 text = "Help Stray Cats Around You!",
-                fontSize = 15.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = DMSans,
                 color = textBrown,
-                modifier = Modifier.padding(top = 15.dp)
+                modifier = Modifier.padding(top = 6.dp)
             )
 
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(16.dp))
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 fiturFeeder.forEach { fitur ->
                     fiturCard(
                         iconRes = fitur.resId,
@@ -127,8 +134,8 @@ private fun fiturCard(
 ){
     Card(
         modifier = Modifier
-            .fillMaxWidth(0.85f)
-            .padding(4.dp),
+            .fillMaxWidth(0.95f)
+            .padding(2.dp),
         colors = CardDefaults.cardColors(
             containerColor = boxFitur
         )
@@ -136,37 +143,37 @@ private fun fiturCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(15.dp),
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
                     .background(
                         color = boxIcon,
-                        shape = RoundedCornerShape(20.dp)
+                        shape = RoundedCornerShape(16.dp)
                     )
-                    .padding(10.dp),
+                    .padding(8.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
                     painter = painterResource(id = iconRes),
                     contentDescription = null,
                     modifier = Modifier
-                        .width(24.dp)
-                        .height(24.dp)
+                        .width(22.dp)
+                        .height(22.dp)
                 )
             }
             Column(
-                modifier = Modifier.padding(start = 20.dp)
+                modifier = Modifier.padding(start = 16.dp)
             ) {
                 Text(
                     text = title,
                     fontFamily = FontFamily.Default,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
+                    fontSize = 14.sp,
                     color = textBrown
                 )
-                Spacer(modifier = Modifier.height(5.dp))
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = description,
                     fontFamily = FontFamily.Default,

@@ -22,6 +22,9 @@ class ProfileRepository {
         private const val KEY_PHONE = "phone"
         private const val KEY_PRIMARY_AREA = "primary_area"
         private const val KEY_PROFILE_URI = "profile_uri"
+        private const val KEY_CATS_FED = "cats_fed"
+        private const val KEY_LOCATIONS = "locations"
+        private const val KEY_CATS_ADOPTED = "cats_adopted"
 
         private val prefs by lazy {
             try {
@@ -47,15 +50,19 @@ class ProfileRepository {
             val uriString = prefs?.getString(KEY_PROFILE_URI, null)
             val profileUri = uriString?.let { Uri.parse(it) }
 
+            val catsFed = prefs?.getInt(KEY_CATS_FED, 12) ?: 12
+            val locations = prefs?.getInt(KEY_LOCATIONS, 5) ?: 5
+            val catsAdopted = prefs?.getInt(KEY_CATS_ADOPTED, 2) ?: 2
+
             return ProfileUser(
                 name = name,
                 username = username,
                 bio = bio,
                 phone = phone,
                 primaryArea = primaryArea,
-                catsFed = 12,
-                locations = 5,
-                catsAdopted = 2,
+                catsFed = catsFed,
+                locations = locations,
+                catsAdopted = catsAdopted,
                 imageRes = R.drawable.profile_circle,
                 profileUri = profileUri
             )
@@ -83,7 +90,6 @@ class ProfileRepository {
                 )
             }
 
-            // Save to SharedPreferences persistently
             prefs?.edit()?.apply {
                 putString(KEY_NAME, name)
                 putString(KEY_USERNAME, username)
@@ -91,6 +97,22 @@ class ProfileRepository {
                 putString(KEY_PHONE, phone)
                 putString(KEY_PRIMARY_AREA, primaryArea)
                 profileUri?.let { putString(KEY_PROFILE_URI, it.toString()) }
+                apply()
+            }
+        }
+
+        fun updateStats(catsFed: Int, locations: Int, catsAdopted: Int) {
+            _currentUser.update {
+                it.copy(
+                    catsFed = catsFed,
+                    locations = locations,
+                    catsAdopted = catsAdopted
+                )
+            }
+            prefs?.edit()?.apply {
+                putInt(KEY_CATS_FED, catsFed)
+                putInt(KEY_LOCATIONS, locations)
+                putInt(KEY_CATS_ADOPTED, catsAdopted)
                 apply()
             }
         }

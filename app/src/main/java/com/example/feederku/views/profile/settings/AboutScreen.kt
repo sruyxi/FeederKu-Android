@@ -1,5 +1,6 @@
 package com.example.feederku.views.profile.settings
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -32,6 +34,8 @@ import com.example.feederku.views.profile.settings.components.SettingsTopBar
 fun AboutScreen(
     onBackClick: () -> Unit
 ) {
+    val context = LocalContext.current
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -88,12 +92,16 @@ fun AboutScreen(
                     SettingsRow(
                         title = "Version",
                         value = "3.4.1",
-                        onClick = {}
+                        onClick = {
+                            Toast.makeText(context, "FeederKu v3.4.1 (Latest)", Toast.LENGTH_SHORT).show()
+                        }
                     )
                     SettingsRow(
                         title = "Release Date",
                         value = "Sep 20, 26",
-                        onClick = {}
+                        onClick = {
+                            Toast.makeText(context, "Released September 20, 2026", Toast.LENGTH_SHORT).show()
+                        }
                     )
                 }
 
@@ -103,12 +111,16 @@ fun AboutScreen(
                     SettingsRow(
                         title = "Follow on X",
                         icon = Icons.Default.Share,
-                        onClick = {}
+                        onClick = {
+                            Toast.makeText(context, "Opening @feederku on X", Toast.LENGTH_SHORT).show()
+                        }
                     )
                     SettingsRow(
                         title = "Follow on Instagram",
                         icon = Icons.Default.Share,
-                        onClick = {}
+                        onClick = {
+                            Toast.makeText(context, "Opening @feederku_official on Instagram", Toast.LENGTH_SHORT).show()
+                        }
                     )
                 }
             }

@@ -2,12 +2,15 @@ package com.example.feederku.views.livestream
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.feederku.views.livestream.data.LiveStreamRepository
 import com.example.feederku.views.livestream.model.ChatMessage
 import com.example.feederku.views.livestream.model.LiveStreamUiState
 import com.example.feederku.views.livestream.webrtc.WebRTCManager
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 class LiveStreamViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -15,14 +18,13 @@ class LiveStreamViewModel(application: Application) : AndroidViewModel(applicati
     private val _uiState = MutableStateFlow<LiveStreamUiState>(LiveStreamUiState.Setup())
     val uiState: kotlinx.coroutines.flow.StateFlow<LiveStreamUiState> = _uiState.asStateFlow()
 
-
     fun updateSetup(title: String, description: String, category: String) {
-            val currentState = _uiState.value
-            if (currentState is LiveStreamUiState.Setup) {
-                _uiState.value = currentState.copy(
-                    title = title,
-                    description = description,
-                    category = category
+        val currentState = _uiState.value
+        if (currentState is LiveStreamUiState.Setup) {
+            _uiState.value = currentState.copy(
+                title = title,
+                description = description,
+                category = category
             )
         }
     }
@@ -34,10 +36,19 @@ class LiveStreamViewModel(application: Application) : AndroidViewModel(applicati
         } else {
             "Feeding stray cats behind the local market"
         }
+        val category = if (currentState is LiveStreamUiState.Setup) currentState.category else "Feeding"
 
         webRTCManager.startLocalCamera()
-
         connectWebSocket()
+
+        val currentUser = FirebaseAuth.getInstance().currentUser
+        val streamerName = currentUser?.displayName?.ifBlank { null }
+            ?: currentUser?.email?.substringBefore("@")
+            ?: "Sarah Anderson"
+
+        viewModelScope.launch {
+            LiveStreamRepository.addStream(title, streamerName, category)
+        }
 
         _uiState.value = LiveStreamUiState.Active(
             title = title,

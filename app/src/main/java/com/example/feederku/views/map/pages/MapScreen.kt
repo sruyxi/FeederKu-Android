@@ -156,7 +156,22 @@ fun MapScreen(
                                     val sighting = uiState.sightings.find { 
                                         Math.abs(it.location.latitude - marker.position.latitude) < 0.0001 &&
                                         Math.abs(it.location.longitude - marker.position.longitude) < 0.0001
-                                    }
+                                    } ?: if (uiState.pendingSightingLocation != null &&
+                                             Math.abs(uiState.pendingSightingLocation!!.latitude - marker.position.latitude) < 0.0001 &&
+                                             Math.abs(uiState.pendingSightingLocation!!.longitude - marker.position.longitude) < 0.0001
+                                    ) {
+                                        com.example.feederku.views.map.model.Sighting(
+                                            id = "pending",
+                                            title = uiState.reportCategory?.label ?: "Tagged Location",
+                                            location = uiState.pendingSightingLocation!!,
+                                            distance = "New location",
+                                            category = uiState.reportCategory ?: com.example.feederku.views.map.model.SightingCategory.MANY_CATS,
+                                            status = "PENDING",
+                                            description = uiState.reportNotes.ifBlank { "Tagged location in Jakarta / Bali" },
+                                            address = uiState.reportAddress.ifBlank { "Tagged location" }
+                                        )
+                                    } else null
+
                                     if (sighting != null) {
                                         viewModel.onSightingClick(sighting)
                                     }
